@@ -1,0 +1,58 @@
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            Daftar Lowongan Kerja
+        </h2>
+    </x-slot>
+
+    <div class="py-12">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            @if(session('success'))
+                <div class="bg-green-100 border border-green-400 text-black px-4 py-3 rounded mb-4">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if(Auth::user()->role === 'admin')
+                <div class="mb-4">
+                    <a href="{{ route('jobs.create') }}" class="bg-blue-500 text-black px-4 py-2 rounded">
+                        Tambah Lowongan
+                    </a>
+                </div>
+            @endif
+
+            <form action="{{ route('jobs.import') }}" method="POST" enctype="multipart/form-data" class="inline-block ml-2">
+                @csrf
+                <input type="file" name="file" accept=".xlsx,.xls" required class="inline-block">
+                <button type="submit" class="bg-purple-500 text-black px-4 py-2 rounded">
+                    Import dari Excel
+                </button>
+            </form>
+
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6">
+                    @foreach($jobs as $job)
+                        <div class="border-b pb-4 mb-4">
+                            <h3 class="text-lg font-bold">{{ $job->title }}</h3>
+                            <p class="text-gray-600">{{ $job->company }} - {{ $job->location }}</p>
+                            <p class="text-gray-800 mt-2">{{ $job->description }}</p>
+                            @if($job->salary)
+                                <p class="text-green-600 font-semibold">Gaji: Rp {{ number_format($job->salary) }}</p>
+                            @endif
+
+                            @if(Auth::user()->role !== 'admin')
+                                <form action="{{ route('apply.store', $job) }}" method="POST" enctype="multipart/form-data" class="mt-3">
+                                    @csrf
+                                    <input type="file" name="cv" accept=".pdf" required class="mb-2">
+                                    <button type="submit" class="bg-green-500 text-black px-4 py-2 rounded">
+                                        Lamar Sekarang
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </div>
+</x-app-layout>
