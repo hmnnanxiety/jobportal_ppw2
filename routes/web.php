@@ -38,11 +38,24 @@ Route::middleware(['auth', 'isAdmin'])->group(function () {
     
     Route::post('/jobs/import', [JobController::class, 'import'])
         ->name('jobs.import');
+
+    Route::put('/applications/{id}/status', [ApplicationController::class, 'updateStatus'])
+        ->name('applications.updateStatus');
+
+    Route::get('/jobs/{id}/edit', [JobController::class, 'edit'])
+        ->name('jobs.edit');
+    Route::put('/jobs/{id}', [JobController::class, 'update'])
+        ->name('jobs.update');
+
+    Route::delete('/jobs/{id}', [JobController::class, 'destroy'])->name('jobs.destroy');
 });
 
 // Route Apply Job (User)
 Route::post('/jobs/{job}/apply', [ApplicationController::class, 'store'])
     ->name('apply.store')
     ->middleware('auth');
+
+Route::get('/jobs/{id}', [JobController::class, 'show'])
+    ->name('jobs.show');
 
 require __DIR__.'/auth.php';

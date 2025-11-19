@@ -45,4 +45,40 @@ class JobController extends Controller
 
         return redirect()->back()->with('success', 'Data lowongan berhasil diimport!');
     }
+
+    public function edit($id)
+    {
+        $job = JobVacancy::findOrFail($id);
+        return view('jobs.edit', compact('job'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'required',
+            'company' => 'required|string|max:255',
+            'location' => 'required|string|max:255',
+            'salary' => 'nullable|numeric',
+        ]);
+
+        $job = JobVacancy::findOrFail($id);
+        $job->update($request->all());
+
+        return redirect()->route('jobs.index')
+            ->with('success', 'Lowongan berhasil diperbarui!');
+    }
+    public function destroy($id)
+    {
+        $job = JobVacancy::findOrFail($id);
+        $job->delete();
+
+        return redirect()->route('jobs.index')->with('success', 'Lowongan berhasil dihapus!');
+    }
+
+    public function show($id)
+    {
+        $job = JobVacancy::findOrFail($id);
+        return view('jobs.show', compact('job'));
+    }
 }

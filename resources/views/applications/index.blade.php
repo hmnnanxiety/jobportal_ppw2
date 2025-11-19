@@ -28,18 +28,41 @@
                         </thead>
                         <tbody>
                             @foreach($applications as $app)
-                                <tr>
-                                    <td class="border px-4 py-2">{{ $app->user->name }}</td>
-                                    <td class="border px-4 py-2">{{ $app->user->email }}</td>
-                                    <td class="border px-4 py-2">{{ $app->job->title }}</td>
-                                    <td class="border px-4 py-2">
-                                        <a href="{{ Storage::url($app->cv) }}" target="_blank" class="text-blue-500">
-                                            Download CV
-                                        </a>
-                                    </td>
-                                    <td class="border px-4 py-2">{{ $app->status }}</td>
-                                    <td class="border px-4 py-2">{{ $app->created_at->format('d M Y') }}</td>
-                                </tr>
+                            <tr>
+                                <td class="px-4 py-2 border">{{ $app->id }}</td>
+                                <td class="px-4 py-2 border">{{ $app->user->name }}</td>
+                                <td class="px-4 py-2 border">{{ $app->job->title }}</td>
+                                <td class="px-4 py-2 border">
+                                    <a href="{{ asset('storage/cv/' . $app->cv) }}" 
+                                        class="text-blue-500" target="_blank">
+                                        Lihat CV
+                                    </a>
+                                </td>
+                                <!-- Tambahkan kolom status dengan form -->
+                                <td class="px-4 py-2 border">
+                                    <form action="{{ route('applications.updateStatus', $app->id) }}" 
+                                        method="POST" class="inline">
+                                        @csrf
+                                        @method('PUT')
+                                        <select name="status" 
+                                            class="border p-1 rounded"
+                                            onchange="this.form.submit()">
+                                        <option value="Pending" {{ $app->status == 'Pending' ? 'selected' : '' }}>
+                                            Pending
+                                        </option>
+                                        <option value="Accepted" {{ $app->status == 'Accepted' ? 'selected' : '' }}>
+                                            Accepted
+                                        </option>
+                                        <option value="Rejected" {{ $app->status == 'Rejected' ? 'selected' : '' }}>
+                                            Rejected
+                                        </option>
+                                        </select>
+                                    </form>
+                                </td>
+                                <td class="px-4 py-2 border">
+                                <!-- Aksi lainnya -->
+                                </td>
+                            </tr>
                             @endforeach
                         </tbody>
                     </table>

@@ -40,4 +40,13 @@ class ApplicationController extends Controller
     {
         return Excel::download(new ApplicationsExport, 'applications_' . date('Y-m-d') . '.xlsx');
     }
+
+    public function updateStatus(Request $request, $id)
+    {
+        $app = Application::findOrFail($id);
+        $app->status = $request->status;
+        $app->save();
+
+        return back()->with('success', 'Status berhasil diperbarui!');
+    }
 }

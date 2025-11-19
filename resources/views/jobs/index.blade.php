@@ -33,13 +33,40 @@
                 <div class="p-6">
                     @foreach($jobs as $job)
                         <div class="border-b pb-4 mb-4">
-                            <h3 class="text-lg font-bold">{{ $job->title }}</h3>
+                            <h3 class="text-lg font-bold">
+                                <a href="{{ route('jobs.show', $job->id) }}" 
+                                class="text-blue-600 hover:text-blue-800">
+                                    {{ $job->title }}
+                                </a>
+                            </h3>
                             <p class="text-gray-600">{{ $job->company }} - {{ $job->location }}</p>
                             <p class="text-gray-800 mt-2">{{ $job->description }}</p>
+
                             @if($job->salary)
                                 <p class="text-green-600 font-semibold">Gaji: Rp {{ number_format($job->salary) }}</p>
                             @endif
 
+                            {{-- TOMBOL EDIT & DELETE HANYA ADMIN --}}
+                            @if(Auth::user()->role === 'admin')
+                                <div class="flex gap-2 mt-3">
+                                    <a href="{{ route('jobs.edit', $job->id) }}" 
+                                    class="bg-yellow-500 text-black px-3 py-1 rounded hover:bg-yellow-600">
+                                        Edit
+                                    </a>
+
+                                    <form action="{{ route('jobs.destroy', $job->id) }}" 
+                                        method="POST" 
+                                        onsubmit="return confirm('Yakin hapus?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="bg-red-500 text-black px-3 py-1 rounded hover:bg-red-600">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </div>
+                            @endif
+
+                            {{-- FORM APPLY HANYA USER BIASA --}}
                             @if(Auth::user()->role !== 'admin')
                                 <form action="{{ route('apply.store', $job) }}" method="POST" enctype="multipart/form-data" class="mt-3">
                                     @csrf
