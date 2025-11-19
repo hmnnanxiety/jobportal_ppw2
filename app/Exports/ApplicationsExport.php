@@ -9,9 +9,22 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 
 class ApplicationsExport implements FromCollection, WithHeadings, WithMapping
 {
+    protected $jobId;
+
+    public function __construct($jobId = null)
+    {
+        $this->jobId = $jobId;
+    }
+
     public function collection()
     {
-        return Application::with('user', 'job')->get();
+        $query = Application::with('user', 'job');
+        
+        if ($this->jobId) {
+            $query->where('job_id', $this->jobId);
+        }
+        
+        return $query->get();
     }
 
     public function headings(): array

@@ -36,9 +36,18 @@ class ApplicationController extends Controller
 
         return redirect()->back()->with('success', 'Lamaran berhasil dikirim!');
     }
-    public function export()
+    public function export(Request $request)
     {
-        return Excel::download(new ApplicationsExport, 'applications_' . date('Y-m-d') . '.xlsx');
+        $filename = 'applications_' . date('Y-m-d');
+
+        $jobId = $request->job_id ?? null;
+    
+        if ($jobId) {
+            $job = JobVacancy::findOrFail($jobId);
+            $filename .= '_' . str_replace(' ', '_', $job->title);
+        }
+        
+        return Excel::download(new ApplicationsExport, $filename . '.xlsx');
     }
 
     public function updateStatus(Request $request, $id)

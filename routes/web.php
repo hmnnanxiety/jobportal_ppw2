@@ -33,8 +33,9 @@ Route::middleware(['auth', 'isAdmin'])->group(function () {
     
     Route::get('/applications', [ApplicationController::class, 'index'])->name('applications.index');
 
-    Route::get('/applications/export', [ApplicationController::class, 'export'])
-        ->name('applications.export');
+    Route::get('/applications/export/{jobId?}', 
+    [ApplicationController::class, 'export'])
+    ->name('applications.export');
     
     Route::post('/jobs/import', [JobController::class, 'import'])
         ->name('jobs.import');
@@ -48,6 +49,16 @@ Route::middleware(['auth', 'isAdmin'])->group(function () {
         ->name('jobs.update');
 
     Route::delete('/jobs/{id}', [JobController::class, 'destroy'])->name('jobs.destroy');
+
+    Route::get('/jobs/template', function() {
+        $file = public_path('templates/job_import_template.xlsx');
+
+        if (!file_exists($file)) {
+            abort(404, 'Template tidak ditemukan');
+        }
+
+        return response()->download($file, 'job_import_template.xlsx');
+    })->name('jobs.template');
 });
 
 // Route Apply Job (User)

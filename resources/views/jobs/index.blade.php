@@ -13,21 +13,42 @@
                 </div>
             @endif
 
-            @if(Auth::user()->role === 'admin')
-                <div class="mb-4">
-                    <a href="{{ route('jobs.create') }}" class="bg-blue-500 text-black px-4 py-2 rounded">
+            @if(auth()->check() && auth()->user()->role === 'admin')
+                <div class="mb-4 flex gap-2">
+
+                    {{-- Tambah Lowongan --}}
+                    <a href="{{ route('jobs.create') }}" 
+                    class="bg-blue-500 text-white px-4 py-2 rounded">
                         Tambah Lowongan
                     </a>
+
+                    {{-- Download Template Excel --}}
+                    <a href="{{ route('jobs.template') }}" 
+                    class="bg-gray-500 text-white px-4 py-2 rounded">
+                        Download Template Import
+                    </a>
+                </div>
+
+                {{-- FORM IMPORT EXCEL --}}
+                <div class="mb-4 bg-gray-50 p-4 rounded">
+                    <h3 class="font-semibold mb-2">Import Lowongan dari Excel</h3>
+
+                    <form action="{{ route('jobs.import') }}" 
+                        method="POST" enctype="multipart/form-data" 
+                        class="flex gap-2 items-center">
+                        @csrf
+
+                        <input type="file" name="file" 
+                            accept=".xlsx,.xls" required 
+                            class="border p-2 rounded">
+
+                        <button type="submit" 
+                                class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600">
+                            Import Excel
+                        </button>
+                    </form>
                 </div>
             @endif
-
-            <form action="{{ route('jobs.import') }}" method="POST" enctype="multipart/form-data" class="inline-block ml-2">
-                @csrf
-                <input type="file" name="file" accept=".xlsx,.xls" required class="inline-block">
-                <button type="submit" class="bg-purple-500 text-black px-4 py-2 rounded">
-                    Import dari Excel
-                </button>
-            </form>
 
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
@@ -49,11 +70,20 @@
                             {{-- TOMBOL EDIT & DELETE HANYA ADMIN --}}
                             @if(Auth::user()->role === 'admin')
                                 <div class="flex gap-2 mt-3">
+
+                                    {{-- EDIT --}}
                                     <a href="{{ route('jobs.edit', $job->id) }}" 
                                     class="bg-yellow-500 text-black px-3 py-1 rounded hover:bg-yellow-600">
                                         Edit
                                     </a>
 
+                                    {{-- EXPORT PELAMAR PER-LOWONGAN (No. 7) --}}
+                                    <a href="{{ route('applications.export', $job->id) }}" 
+                                    class="bg-green-500 text-black px-3 py-1 rounded hover:bg-green-600">
+                                        Export Pelamar
+                                    </a>
+
+                                    {{-- DELETE --}}
                                     <form action="{{ route('jobs.destroy', $job->id) }}" 
                                         method="POST" 
                                         onsubmit="return confirm('Yakin hapus?')">
@@ -65,6 +95,7 @@
                                     </form>
                                 </div>
                             @endif
+
 
                             {{-- FORM APPLY HANYA USER BIASA --}}
                             @if(Auth::user()->role !== 'admin')
